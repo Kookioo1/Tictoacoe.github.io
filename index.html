@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Tic Tac Toe</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0a2e 50%, #0a0a0a 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .neon-bg {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(138, 43, 226, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 50%, rgba(0, 255, 255, 0.1) 0%, transparent 50%);
+            animation: pulseBackground 8s ease-in-out infinite;
+        }
+
+        @keyframes pulseBackground {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.6; }
+        }
+
+        .game-container {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .game-title {
+            font-size: 4em;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff, 0 0 30px #00ffff, 0 0 40px #00ffff;
+            margin-bottom: 50px;
+            animation: neonGlow 2s ease-in-out infinite alternate;
+            letter-spacing: 5px;
+        }
+
+        @keyframes neonGlow {
+            from { text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff, 0 0 30px #00ffff; }
+            to { text-shadow: 0 0 20px #00ffff, 0 0 30px #00ffff, 0 0 40px #00ffff, 0 0 50px #00ffff; }
+        }
+
+        .menu-screen, .difficulty-screen, .board-size-screen, .game-screen, .result-screen {
+            display: none;
+        }
+
+        .menu-screen.active, .difficulty-screen.active, .board-size-screen.active, .game-screen.active, .result-screen.active {
+            display: block !important;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .neon-button {
+            background: transparent;
+            border: 3px solid #00ffff;
+            color: #00ffff;
+            padding: 20px 60px;
+            font-size: 1.5em;
+            margin: 20px;
+            cursor: pointer;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px #00ffff, inset 0 0 10px rgba(0, 255, 255, 0.1);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: bold;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .neon-button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(0, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .neon-button:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .neon-button:hover {
+            background: rgba(0, 255, 255, 0.2);
+            box-shadow: 0 0 20px #00ffff, 0 0 30px #00ffff, inset 0 0 20px rgba(0, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        .neon-button.exit {
+            border-color: #ff00ff;
+            color: #ff00ff;
+            box-shadow: 0 0 10px #ff00ff, inset 0 0 10px rgba(255, 0, 255, 0.1);
+        }
+
+        .neon-button.exit:hover {
+            background: rgba(255, 0, 255, 0.2);
+            box-shadow: 0 0 20px #ff00ff, 0 0 30px #ff00ff, inset 0 0 20px rgba(255, 0, 255, 0.3);
+        }
+
+        .neon-button.easy {
+            border-color: #00ff00;
+            color: #00ff00;
+            box-shadow: 0 0 10px #00ff00, inset 0 0 10px rgba(0, 255, 0, 0.1);
+        }
+
+        .neon-button.easy:hover {
+            background: rgba(0, 255, 0, 0.2);
+            box-shadow: 0 0 20px #00ff00, 0 0 30px #00ff00, inset 0 0 20px rgba(0, 255, 0, 0.3);
+        }
+
+        .neon-button.hard {
+            border-color: #ffff00;
+            color: #ffff00;
+            box-shadow: 0 0 10px #ffff00, inset 0 0 10px rgba(255, 255, 0, 0.1);
+        }
+
+        .neon-button.hard:hover {
+            background: rgba(255, 255, 0, 0.2);
+            box-shadow: 0 0 20px #ffff00, 0 0 30px #ffff00, inset 0 0 20px rgba(255, 255, 0, 0.3);
+        }
+
+        .neon-button.extreme {
+            border-color: #ff0000;
+            color: #ff0000;
+            box-shadow: 0 0 10px #ff0000, inset 0 0 10px rgba(255, 0, 0, 0.1);
+        }
+
+        .neon-button.extreme:hover {
+            background: rgba(255, 0, 0, 0.2);
+            box-shadow: 0 0 20px #ff0000, 0 0 30px #ff0000, inset 0 0 20px rgba(255, 0, 0, 0.3);
+        }
+
+        .game-board {
+            display: inline-grid;
+            gap: 10px;
+            margin: 30px auto;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.3);
+            position: relative;
+        }
+
+        .board-cell {
+            width: 80px;
+            height: 80px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 3px solid #00ffff;
+            border-radius: 10px;
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.5), inset 0 0 10px rgba(0, 255, 255, 0.1);
+        }
+
+        .board-cell:hover:not(.taken) {
+            background: rgba(0, 255, 255, 0.2);
+            box-shadow: 0 0 20px #00ffff;
+            transform: scale(1.05);
+        }
+
+        .board-cell.x {
+            color: #00ffff;
+            text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff;
+        }
+
+        .board-cell.o {
+            color: #ff00ff;
+            text-shadow: 0 0 10px #ff00ff, 0 0 20px #ff00ff;
+        }
+
+        .board-cell.winning {
+            background: rgba(0, 255, 0, 0.3) !important;
+            animation: winningPulse 1s ease-in-out infinite;
+        }
+
+        @keyframes winningPulse {
+            0%, 100% {
+                box-shadow: 0 0 20px #00ff00, 0 0 30px #00ff00;
+                transform: scale(1);
+            }
+            50% {
+                box-shadow: 0 0 40px #00ff00, 0 0 60px #00ff00;
+                transform: scale(1.1);
+            }
+        }
+
+        .winning-line {
+            position: absolute;
+            background: linear-gradient(90deg, transparent, #00ff00, transparent);
+            box-shadow: 0 0 20px #00ff00, 0 0 40px #00ff00;
+            pointer-events: none;
+            z-index: 10;
+            animation: drawLine 0.5s ease-out;
+        }
+
+        @keyframes drawLine {
+            from {
+                transform: scale(0);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .result-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .result-message {
+            font-size: 3em;
+            color: #fff;
+            margin-bottom: 30px;
+            text-shadow: 0 0 20px #00ffff;
+        }
+
+        .result-message.win {
+            color: #00ff00;
+            text-shadow: 0 0 20px #00ff00, 0 0 30px #00ff00;
+        }
+
+        .result-message.lose {
+            color: #ff0000;
+            text-shadow: 0 0 20px #ff0000, 0 0 30px #ff0000;
+        }
+
+        .back-button {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: transparent;
+            border: 2px solid #ff00ff;
+            color: #ff00ff;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px #ff00ff;
+            z-index: 100;
+        }
+
+        .back-button:hover {
+            background: rgba(255, 0, 255, 0.2);
+            box-shadow: 0 0 20px #ff00ff;
+        }
+
+        .status-text {
+            color: #fff;
+            font-size: 1.5em;
+            margin: 20px;
+            text-shadow: 0 0 10px #00ffff;
+        }
+    </style>
+</head>
+<body>
+    <div class="neon-bg"></div>
+    
+    <div class="game-container">
+        <h1 class="game-title">TIC TAC TOE</h1>
+        
+        <!-- Menu chính -->
+        <div class="menu-screen active" id="mainMenu">
+            <button class="neon-button" onclick="showDifficultyScreen()">TRANG CHỦ</button>
+            <button class="neon-button exit" onclick="exitGame()">THOÁT</button>
+        </div>
+        
+        <!-- Chọn độ khó -->
+        <div class="difficulty-screen" id="difficultyScreen">
+            <button class="neon-button easy" onclick="selectDifficulty('easy')">DỄ</button>
+            <button class="neon-button hard" onclick="selectDifficulty('hard')">KHÓ</button>
+            <button class="neon-button extreme" onclick="selectDifficulty('extreme')">CỰC KHÓ</button>
+        </div>
+        
+        <!-- Chọn kích thước bàn cờ -->
+        <div class="board-size-screen" id="boardSizeScreen">
+            <button class="neon-button" onclick="startGame(3)">3x3</button>
+            <button class="neon-button" onclick="startGame(4)">4x4</button>
+            <button class="neon-button" onclick="startGame(5)">5x5</button>
+            <button class="neon-button" onclick="startGame(10)">10x10</button>
+        </div>
+        
+        <!-- Màn hình chơi game -->
+        <div class="game-screen" id="gameScreen">
+            <button class="back-button" onclick="backToMenu()">← QUAY LẠI</button>
+            <div class="status-text" id="statusText">Lượt của bạn</div>
+            <div class="game-board" id="gameBoard"></div>
+        </div>
+        
+        <!-- Màn hình kết quả -->
+        <div class="result-screen" id="resultScreen">
+            <div class="result-message" id="resultMessage"></div>
+            <button class="neon-button" onclick="playAgain()">🔄 CHƠI LẠI</button>
+            <button class="neon-button exit" onclick="backToMenu()">MENU</button>
+        </div>
+    </div>
+
+    <script>
+        let currentGameConfig = {
+            difficulty: null,
+            boardSize: null,
+            board: [],
+            playerSymbol: 'X',
+            aiSymbol: 'O',
+            isPlayerTurn: true,
+            gameActive: true,
+            winningLine: null,
+            playerMoveHistory: [],
+            playerPatterns: {
+                prefersCorners: 0,
+                prefersCenter: 0,
+                prefersEdges: 0,
+                aggressivePlay: 0,
+                defensivePlay: 0
+            }
+        };
+
+        function showDifficultyScreen() {
+            const mainMenu = document.getElementById('mainMenu');
+            mainMenu.classList.remove('active');
+            mainMenu.style.display = 'none';
+            
+            const difficultyScreen = document.getElementById('difficultyScreen');
+            difficultyScreen.style.display = 'block';
+            difficultyScreen.classList.add('active');
+        }
+
+        function selectDifficulty(level) {
+            currentGameConfig.difficulty = level;
+            
+            const difficultyScreen = document.getElementById('difficultyScreen');
+            difficultyScreen.classList.remove('active');
+            difficultyScreen.style.display = 'none';
+            
+            const boardSizeScreen = document.getElementById('boardSizeScreen');
+            boardSizeScreen.style.display = 'block';
+            boardSizeScreen.classList.add('active');
+        }
+
+        function startGame(size) {
+            currentGameConfig.boardSize = size;
+            currentGameConfig.board = Array(size * size).fill(null);
+            currentGameConfig.gameActive = true;
+            currentGameConfig.isPlayerTurn = true;
+            currentGameConfig.winningLine = null;
+            
+            // Ẩn màn hình chọn kích thước
+            const boardSizeScreen = document.getElementById('boardSizeScreen');
+            boardSizeScreen.classList.remove('active');
+            boardSizeScreen.style.display = 'none';
+            
+            // Hiển thị màn hình chơi game
+            const gameScreen = document.getElementById('gameScreen');
+            gameScreen.style.display = 'block';
+            gameScreen.classList.add('active');
+            
+            renderGameBoard();
+            document.getElementById('statusText').textContent = 'Lượt của bạn';
+        }
+
+        function renderGameBoard() {
+            const board = document.getElementById('gameBoard');
+            const size = currentGameConfig.boardSize;
+            
+            board.innerHTML = '';
+            board.style.gridTemplateColumns = `repeat(${size}, 80px)`;
+            
+            for (let i = 0; i < size * size; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'board-cell';
+                cell.dataset.index = i;
+                cell.addEventListener('click', handleCellClick);
+                board.appendChild(cell);
+            }
+        }
+
+        function handleCellClick(e) {
+            const index = parseInt(e.target.dataset.index);
+            
+            if (!currentGameConfig.gameActive || !currentGameConfig.isPlayerTurn || 
+                currentGameConfig.board[index] !== null) {
+                return;
+            }
+            
+            // Phân tích nước đi của người chơi
+            analyzePlayerMove(index);
+            
+            makeMove(index, currentGameConfig.playerSymbol);
+            
+            if (currentGameConfig.gameActive) {
+                currentGameConfig.isPlayerTurn = false;
+                document.getElementById('statusText').textContent = 'AI đang phân tích chiến thuật của bạn...';
+                
+                setTimeout(() => {
+                    executeAiStrategy();
+                }, 800);
+            }
+        }
+
+        function analyzePlayerMove(index) {
+            const size = currentGameConfig.boardSize;
+            currentGameConfig.playerMoveHistory.push(index);
+            
+            // Phân tích vị trí người chơi thích
+            const row = Math.floor(index / size);
+            const col = index % size;
+            const center = Math.floor(size / 2);
+            
+            // Kiểm tra góc
+            if ((row === 0 || row === size - 1) && (col === 0 || col === size - 1)) {
+                currentGameConfig.playerPatterns.prefersCorners++;
+            }
+            // Kiểm tra trung tâm
+            else if (Math.abs(row - center) <= 1 && Math.abs(col - center) <= 1) {
+                currentGameConfig.playerPatterns.prefersCenter++;
+            }
+            // Cạnh
+            else {
+                currentGameConfig.playerPatterns.prefersEdges++;
+            }
+            
+            // Phân tích phong cách chơi
+            if (currentGameConfig.playerMoveHistory.length >= 2) {
+                const lastMove = currentGameConfig.playerMoveHistory[currentGameConfig.playerMoveHistory.length - 2];
+                const distance = Math.abs(Math.floor(lastMove / size) - row) + Math.abs((lastMove % size) - col);
+                
+                // Nếu đánh gần nhau -> tấn công
+                if (distance <= 2) {
+                    currentGameConfig.playerPatterns.aggressivePlay++;
+                } else {
+                    currentGameConfig.playerPatterns.defensivePlay++;
+                }
+            }
+        }
+
+        function makeMove(index, symbol) {
+            currentGameConfig.board[index] = symbol;
+            const cell = document.querySelector(`[data-index="${index}"]`);
+            cell.textContent = symbol;
+            cell.classList.add(symbol.toLowerCase());
+            cell.classList.add('taken');
+            
+            checkGameStatus();
+        }
+
+        function executeAiStrategy() {
+            if (!currentGameConfig.gameActive) return;
+            
+            let moveIndex;
+            
+            if (currentGameConfig.difficulty === 'easy') {
+                moveIndex = calculateEasyMove();
+            } else if (currentGameConfig.difficulty === 'hard') {
+                moveIndex = calculateHardMove();
+            } else {
+                moveIndex = calculateExtremeMove();
+            }
+            
+            if (moveIndex !== -1) {
+                makeMove(moveIndex, currentGameConfig.aiSymbol);
+                currentGameConfig.isPlayerTurn = true;
+                document.getElementById('statusText').textContent = 'Lượt của bạn';
+            }
+        }
+
+        function predictPlayerNextMove() {
+            const size = currentGameConfig.boardSize;
+            const patterns = currentGameConfig.playerPatterns;
+            const predictions = [];
+            
+            // Dự đoán dựa trên pattern
+            for (let i = 0; i < currentGameConfig.board.length; i++) {
+                if (currentGameConfig.board[i] === null) {
+                    let score = 0;
+                    const row = Math.floor(i / size);
+                    const col = i % size;
+                    const center = Math.floor(size / 2);
+                    
+                    // Nếu người chơi thích góc
+                    if ((row === 0 || row === size - 1) && (col === 0 || col === size - 1)) {
+                        score += patterns.prefersCorners * 2;
+                    }
+                    
+                    // Nếu người chơi thích trung tâm
+                    if (Math.abs(row - center) <= 1 && Math.abs(col - center) <= 1) {
+                        score += patterns.prefersCenter * 2;
+                    }
+                    
+                    // Nếu người chơi thích cạnh
+                    if (row > 0 && row < size - 1 && col > 0 && col < size - 1) {
+                        score += patterns.prefersEdges * 2;
+                    }
+                    
+                    // Phân tích nước đi gần đây
+                    if (currentGameConfig.playerMoveHistory.length > 0) {
+                        const lastMove = currentGameConfig.playerMoveHistory[currentGameConfig.playerMoveHistory.length - 1];
+                        const lastRow = Math.floor(lastMove / size);
+                        const lastCol = lastMove % size;
+                        const distance = Math.abs(row - lastRow) + Math.abs(col - lastCol);
+                        
+                        // Nếu người chơi chơi tấn công, dự đoán họ sẽ đánh gần
+                        if (patterns.aggressivePlay > patterns.defensivePlay) {
+                            score += (3 - distance) * 3;
+                        }
+                    }
+                    
+                    // Tìm các ô tạo thành chuỗi nguy hiểm
+                    score += evaluateThreatLevel(i, currentGameConfig.playerSymbol) * 5;
+                    
+                    predictions.push({ index: i, score });
+                }
+            }
+            
+            predictions.sort((a, b) => b.score - a.score);
+            return predictions.slice(0, 5);
+        }
+
+        function evaluateThreatLevel(index, symbol) {
+            const size = currentGameConfig.boardSize;
+            const winLength = size === 10 ? 5 : size;
+            let threatLevel = 0;
+            
+            const row = Math.floor(index / size);
+            const col = index % size;
+            
+            // Kiểm tra hàng ngang
+            let count = 0;
+            for (let c = Math.max(0, col - winLength + 1); c <= Math.min(size - winLength, col); c++) {
+                let tempCount = 0;
+                for (let k = 0; k < winLength; k++) {
+                    const idx = row * size + c + k;
+                    if (currentGameConfig.board[idx] === symbol || idx === index) {
+                        tempCount++;
+                    } else if (currentGameConfig.board[idx] !== null) {
+                        break;
+                    }
+                }
+                count = Math.max(count, tempCount);
+            }
+            threatLevel += count;
+            
+            // Kiểm tra hàng dọc
+            count = 0;
+            for (let r = Math.max(0, row - winLength + 1); r <= Math.min(size - winLength, row); r++) {
+                let tempCount = 0;
+                for (let k = 0; k < winLength; k++) {
+                    const idx = (r + k) * size + col;
+                    if (currentGameConfig.board[idx] === symbol || idx === index) {
+                        tempCount++;
+                    } else if (currentGameConfig.board[idx] !== null) {
+                        break;
+                    }
+                }
+                count = Math.max(count, tempCount);
+            }
+            threatLevel += count;
+            
+            // Kiểm tra đường chéo
+            count = 0;
+            for (let offset = -winLength + 1; offset <= 0; offset++) {
+                let tempCount = 0;
+                for (let k = 0; k < winLength; k++) {
+                    const r = row + offset + k;
+                    const c = col + offset + k;
+                    if (r >= 0 && r < size && c >= 0 && c < size) {
+                        const idx = r * size + c;
+                        if (currentGameConfig.board[idx] === symbol || idx === index) {
+                            tempCount++;
+                        } else if (currentGameConfig.board[idx] !== null) {
+                            break;
+                        }
+                    }
+                }
+                count = Math.max(count, tempCount);
+            }
+            threatLevel += count;
+            
+            return threatLevel;
+        }
+
+        function calculateEasyMove() {
+            const availableMoves = currentGameConfig.board
+                .map((cell, idx) => cell === null ? idx : null)
+                .filter(idx => idx !== null);
+            
+            if (Math.random() < 0.6) {
+                return availableMoves[Math.floor(Math.random() * availableMoves.length)];
+            }
+            
+            return calculateHardMove();
+        }
+
+        function calculateHardMove() {
+            const size = currentGameConfig.boardSize;
+            
+            // Kiểm tra nước thắng
+            let winMove = findWinningMove(currentGameConfig.aiSymbol);
+            if (winMove !== -1) return winMove;
+            
+            // Chặn người chơi
+            let blockMove = findWinningMove(currentGameConfig.playerSymbol);
+            if (blockMove !== -1) return blockMove;
+            
+            // Dự đoán nước đi của người chơi và chặn trước
+            const predictions = predictPlayerNextMove();
+            if (predictions.length > 0 && Math.random() < 0.7) {
+                // Chặn ô có khả năng cao nhất người chơi sẽ đánh
+                const predictedMove = predictions[0].index;
+                // Tìm ô gần predictedMove để chặn
+                const nearbyMoves = findNearbyEmptyCells(predictedMove, 2);
+                if (nearbyMoves.length > 0) {
+                    return nearbyMoves[0];
+                }
+            }
+            
+            // Ưu tiên trung tâm
+            const center = Math.floor(size / 2) * size + Math.floor(size / 2);
+            if (currentGameConfig.board[center] === null) return center;
+            
+            // Tạo nước đi tấn công
+            const offensiveMove = findOffensiveMove();
+            if (offensiveMove !== -1) return offensiveMove;
+            
+            // Chọn ngẫu nhiên
+            const availableMoves = currentGameConfig.board
+                .map((cell, idx) => cell === null ? idx : null)
+                .filter(idx => idx !== null);
+            
+            return availableMoves[Math.floor(Math.random() * availableMoves.length)];
+        }
+
+        function findNearbyEmptyCells(index, radius) {
+            const size = currentGameConfig.boardSize;
+            const row = Math.floor(index / size);
+            const col = index % size;
+            const nearby = [];
+            
+            for (let r = Math.max(0, row - radius); r <= Math.min(size - 1, row + radius); r++) {
+                for (let c = Math.max(0, col - radius); c <= Math.min(size - 1, col + radius); c++) {
+                    const idx = r * size + c;
+                    if (currentGameConfig.board[idx] === null && idx !== index) {
+                        const distance = Math.abs(r - row) + Math.abs(c - col);
+                        nearby.push({ index: idx, distance });
+                    }
+                }
+            }
+            
+            nearby.sort((a, b) => a.distance - b.distance);
+            return nearby.map(item => item.index);
+        }
+
+        function findOffensiveMove() {
+            const size = currentGameConfig.boardSize;
+            let bestMove = -1;
+            let bestScore = 0;
+            
+            for (let i = 0; i < currentGameConfig.board.length; i++) {
+                if (currentGameConfig.board[i] === null) {
+                    const score = evaluateThreatLevel(i, currentGameConfig.aiSymbol);
+                    if (score > bestScore) {
+                        bestScore = score;
+                        bestMove = i;
+                    }
+                }
+            }
+            
+            return bestScore >= 2 ? bestMove : -1;
+        }
+
+        function calculateExtremeMove() {
+            const size = currentGameConfig.boardSize;
+            
+            // Kiểm tra nước thắng ngay lập tức
+            let winMove = findWinningMove(currentGameConfig.aiSymbol);
+            if (winMove !== -1) return winMove;
+            
+            // Chặn nước thắng của người chơi
+            let blockMove = findWinningMove(currentGameConfig.playerSymbol);
+            if (blockMove !== -1) return blockMove;
+            
+            // Dự đoán và phản công
+            const predictions = predictPlayerNextMove();
+            if (predictions.length > 0) {
+                // Phân tích chiến thuật người chơi
+                const topPrediction = predictions[0];
+                
+                // Tìm nước đi phản công tốt nhất
+                const counterMoves = findCounterMoves(topPrediction.index);
+                if (counterMoves.length > 0) {
+                    // Chọn nước phản công tốt nhất bằng minimax
+                    let bestCounterMove = -1;
+                    let bestCounterScore = -Infinity;
+                    
+                    for (const move of counterMoves.slice(0, 3)) {
+                        currentGameConfig.board[move] = currentGameConfig.aiSymbol;
+                        const score = minimaxAlphaBeta(false, 0, -Infinity, Infinity, 
+                                                       Math.min(5, size === 3 ? 9 : 4));
+                        currentGameConfig.board[move] = null;
+                        
+                        if (score > bestCounterScore) {
+                            bestCounterScore = score;
+                            bestCounterMove = move;
+                        }
+                    }
+                    
+                    if (bestCounterMove !== -1) return bestCounterMove;
+                }
+            }
+            
+            // Sử dụng minimax với độ sâu cao hơn
+            let bestScore = -Infinity;
+            let bestMove = -1;
+            const maxDepth = size === 3 ? 9 : (size === 4 ? 5 : 4);
+            
+            // Ưu tiên đánh giá các ô quan trọng trước
+            const priorityCells = getPriorityCells();
+            
+            for (const i of priorityCells) {
+                if (currentGameConfig.board[i] === null) {
+                    currentGameConfig.board[i] = currentGameConfig.aiSymbol;
+                    let score = minimaxAlphaBeta(false, 0, -Infinity, Infinity, maxDepth);
+                    
+                    // Bonus cho các nước đi tạo nhiều đe dọa
+                    score += evaluateThreatLevel(i, currentGameConfig.aiSymbol) * 0.5;
+                    
+                    currentGameConfig.board[i] = null;
+                    
+                    if (score > bestScore) {
+                        bestScore = score;
+                        bestMove = i;
+                    }
+                }
+            }
+            
+            return bestMove;
+        }
+
+        function findCounterMoves(predictedPlayerMove) {
+            const size = currentGameConfig.boardSize;
+            const counterMoves = [];
+            
+            // Tìm các ô có thể chặn hoặc tạo đe dọa xung quanh vị trí dự đoán
+            const row = Math.floor(predictedPlayerMove / size);
+            const col = predictedPlayerMove % size;
+            
+            for (let r = Math.max(0, row - 2); r <= Math.min(size - 1, row + 2); r++) {
+                for (let c = Math.max(0, col - 2); c <= Math.min(size - 1, col + 2); c++) {
+                    const idx = r * size + c;
+                    if (currentGameConfig.board[idx] === null) {
+                        const threatLevel = evaluateThreatLevel(idx, currentGameConfig.aiSymbol);
+                        const blockLevel = evaluateThreatLevel(idx, currentGameConfig.playerSymbol);
+                        counterMoves.push({
+                            index: idx,
+                            score: threatLevel * 2 + blockLevel
+                        });
+                    }
+                }
+            }
+            
+            counterMoves.sort((a, b) => b.score - a.score);
+            return counterMoves.map(m => m.index);
+        }
+
+        function getPriorityCells() {
+            const size = currentGameConfig.boardSize;
+            const priorities = [];
+            const center = Math.floor(size / 2);
+            
+            // Ưu tiên: trung tâm > góc > cạnh gần trung tâm > các ô khác
+            for (let i = 0; i < currentGameConfig.board.length; i++) {
+                const row = Math.floor(i / size);
+                const col = i % size;
+                let priority = 0;
+                
+                // Khoảng cách từ trung tâm
+                const distFromCenter = Math.abs(row - center) + Math.abs(col - center);
+                priority = 100 - distFromCenter * 10;
+                
+                // Bonus cho góc
+                if ((row === 0 || row === size - 1) && (col === 0 || col === size - 1)) {
+                    priority += 20;
+                }
+                
+                // Bonus cho ô có AI hoặc player xung quanh (chiến thuật)
+                let neighbors = 0;
+                for (let dr = -1; dr <= 1; dr++) {
+                    for (let dc = -1; dc <= 1; dc++) {
+                        const nr = row + dr;
+                        const nc = col + dc;
+                        if (nr >= 0 && nr < size && nc >= 0 && nc < size) {
+                            const nidx = nr * size + nc;
+                            if (currentGameConfig.board[nidx] !== null) {
+                                neighbors++;
+                            }
+                        }
+                    }
+                }
+                priority += neighbors * 5;
+                
+                priorities.push({ index: i, priority });
+            }
+            
+            priorities.sort((a, b) => b.priority - a.priority);
+            return priorities.map(p => p.index);
+        }
+
+        function minimaxAlphaBeta(isMaximizing, depth, alpha, beta, maxDepth) {
+            const winner = evaluateBoard();
+            
+            if (winner === currentGameConfig.aiSymbol) return 10 - depth;
+            if (winner === currentGameConfig.playerSymbol) return depth - 10;
+            if (currentGameConfig.board.every(cell => cell !== null) || depth >= maxDepth) return 0;
+            
+            if (isMaximizing) {
+                let maxEval = -Infinity;
+                for (let i = 0; i < currentGameConfig.board.length; i++) {
+                    if (currentGameConfig.board[i] === null) {
+                        currentGameConfig.board[i] = currentGameConfig.aiSymbol;
+                        let eval = minimaxAlphaBeta(false, depth + 1, alpha, beta, maxDepth);
+                        currentGameConfig.board[i] = null;
+                        maxEval = Math.max(maxEval, eval);
+                        alpha = Math.max(alpha, eval);
+                        if (beta <= alpha) break;
+                    }
+                }
+                return maxEval;
+            } else {
+                let minEval = Infinity;
+                for (let i = 0; i < currentGameConfig.board.length; i++) {
+                    if (currentGameConfig.board[i] === null) {
+                        currentGameConfig.board[i] = currentGameConfig.playerSymbol;
+                        let eval = minimaxAlphaBeta(true, depth + 1, alpha, beta, maxDepth);
+                        currentGameConfig.board[i] = null;
+                        minEval = Math.min(minEval, eval);
+                        beta = Math.min(beta, eval);
+                        if (beta <= alpha) break;
+                    }
+                }
+                return minEval;
+            }
+        }
+
+        function findWinningMove(symbol) {
+            for (let i = 0; i < currentGameConfig.board.length; i++) {
+                if (currentGameConfig.board[i] === null) {
+                    currentGameConfig.board[i] = symbol;
+                    if (evaluateBoard() === symbol) {
+                        currentGameConfig.board[i] = null;
+                        return i;
+                    }
+                    currentGameConfig.board[i] = null;
+                }
+            }
+            return -1;
+        }
+
+        function evaluateBoard() {
+            const size = currentGameConfig.boardSize;
+            const winLength = size === 10 ? 5 : size;
+            
+            // Kiểm tra hàng ngang
+            for (let row = 0; row < size; row++) {
+                for (let col = 0; col <= size - winLength; col++) {
+                    const start = row * size + col;
+                    const line = [];
+                    const indices = [];
+                    for (let k = 0; k < winLength; k++) {
+                        const idx = start + k;
+                        line.push(currentGameConfig.board[idx]);
+                        indices.push(idx);
+                    }
+                    const winner = checkLine(line);
+                    if (winner) {
+                        currentGameConfig.winningLine = { indices, type: 'horizontal' };
+                        return winner;
+                    }
+                }
+            }
+            
+            // Kiểm tra hàng dọc
+            for (let col = 0; col < size; col++) {
+                for (let row = 0; row <= size - winLength; row++) {
+                    const line = [];
+                    const indices = [];
+                    for (let k = 0; k < winLength; k++) {
+                        const idx = (row + k) * size + col;
+                        line.push(currentGameConfig.board[idx]);
+                        indices.push(idx);
+                    }
+                    const winner = checkLine(line);
+                    if (winner) {
+                        currentGameConfig.winningLine = { indices, type: 'vertical' };
+                        return winner;
+                    }
+                }
+            }
+            
+            // Kiểm tra đường chéo xuôi
+            for (let row = 0; row <= size - winLength; row++) {
+                for (let col = 0; col <= size - winLength; col++) {
+                    const line1 = [];
+                    const indices1 = [];
+                    for (let k = 0; k < winLength; k++) {
+                        const idx = (row + k) * size + (col + k);
+                        line1.push(currentGameConfig.board[idx]);
+                        indices1.push(idx);
+                    }
+                    const winner1 = checkLine(line1);
+                    if (winner1) {
+                        currentGameConfig.winningLine = { indices: indices1, type: 'diagonal-down' };
+                        return winner1;
+                    }
+                }
+            }
+            
+            // Kiểm tra đường chéo ngược
+            for (let row = 0; row <= size - winLength; row++) {
+                for (let col = winLength - 1; col < size; col++) {
+                    const line2 = [];
+                    const indices2 = [];
+                    for (let k = 0; k < winLength; k++) {
+                        const idx = (row + k) * size + (col - k);
+                        line2.push(currentGameConfig.board[idx]);
+                        indices2.push(idx);
+                    }
+                    const winner2 = checkLine(line2);
+                    if (winner2) {
+                        currentGameConfig.winningLine = { indices: indices2, type: 'diagonal-up' };
+                        return winner2;
+                    }
+                }
+            }
+            
+            return null;
+        }
+
+        function checkLine(line) {
+            if (line.every(cell => cell === 'X')) return 'X';
+            if (line.every(cell => cell === 'O')) return 'O';
+            return null;
+        }
+
+        function checkGameStatus() {
+            const winner = evaluateBoard();
+            
+            if (winner) {
+                currentGameConfig.gameActive = false;
+                highlightWinningLine();
+                setTimeout(() => {
+                    showResult(winner === currentGameConfig.playerSymbol ? 'win' : 'lose');
+                }, 1500);
+            } else if (currentGameConfig.board.every(cell => cell !== null)) {
+                currentGameConfig.gameActive = false;
+                setTimeout(() => {
+                    // Tự động bắt đầu lại game khi hòa
+                    playAgain();
+                }, 1500);
+            }
+        }
+
+        function highlightWinningLine() {
+            if (!currentGameConfig.winningLine) return;
+            
+            const { indices } = currentGameConfig.winningLine;
+            
+            // Đánh dấu các ô thắng
+            indices.forEach(idx => {
+                const cell = document.querySelector(`[data-index="${idx}"]`);
+                if (cell) {
+                    cell.classList.add('winning');
+                }
+            });
+            
+            // Vẽ đường thẳng qua các ô thắng
+            drawWinningLine(indices);
+        }
+
+        function drawWinningLine(indices) {
+            const board = document.getElementById('gameBoard');
+            const size = currentGameConfig.boardSize;
+            
+            const firstCell = document.querySelector(`[data-index="${indices[0]}"]`);
+            const lastCell = document.querySelector(`[data-index="${indices[indices.length - 1]}"]`);
+            
+            if (!firstCell || !lastCell) return;
+            
+            const boardRect = board.getBoundingClientRect();
+            const firstRect = firstCell.getBoundingClientRect();
+            const lastRect = lastCell.getBoundingClientRect();
+            
+            const startX = firstRect.left + firstRect.width / 2 - boardRect.left;
+            const startY = firstRect.top + firstRect.height / 2 - boardRect.top;
+            const endX = lastRect.left + lastRect.width / 2 - boardRect.left;
+            const endY = lastRect.top + lastRect.height / 2 - boardRect.top;
+            
+            const length = Math.sqrt(Math.pow(endX - startX, 2) + Math.pow(endY - startY, 2));
+            const angle = Math.atan2(endY - startY, endX - startX) * 180 / Math.PI;
+            
+            const line = document.createElement('div');
+            line.className = 'winning-line';
+            line.style.width = length + 'px';
+            line.style.height = '5px';
+            line.style.left = startX + 'px';
+            line.style.top = startY + 'px';
+            line.style.transform = `rotate(${angle}deg)`;
+            line.style.transformOrigin = '0 0';
+            
+            board.appendChild(line);
+        }
+
+        function showResult(result) {
+            const resultScreen = document.getElementById('resultScreen');
+            const resultMessage = document.getElementById('resultMessage');
+            
+            if (result === 'win') {
+                resultMessage.textContent = '🎉 BẠN THẮNG! 🎉';
+                resultMessage.className = 'result-message win';
+            } else if (result === 'lose') {
+                resultMessage.textContent = '😢 BẠN THUA! 😢';
+                resultMessage.className = 'result-message lose';
+            } else {
+                resultMessage.textContent = '🤝 HÒA! 🤝';
+                resultMessage.className = 'result-message';
+            }
+            
+            resultScreen.classList.add('active');
+        }
+
+        function playAgain() {
+            const resultScreen = document.getElementById('resultScreen');
+            resultScreen.style.display = 'none';
+            resultScreen.classList.remove('active');
+            
+            currentGameConfig.board = Array(currentGameConfig.boardSize * currentGameConfig.boardSize).fill(null);
+            currentGameConfig.gameActive = true;
+            currentGameConfig.isPlayerTurn = true;
+            currentGameConfig.winningLine = null;
+            // Giữ lại phân tích pattern để AI học được người chơi
+            // currentGameConfig.playerMoveHistory = []; // Không reset để AI nhớ
+            
+            // Xóa đường kẻ thắng cũ
+            const oldLines = document.querySelectorAll('.winning-line');
+            oldLines.forEach(line => line.remove());
+            
+            renderGameBoard();
+            document.getElementById('statusText').textContent = 'Lượt của bạn';
+        }
+
+        function backToMenu() {
+            document.getElementById('gameScreen').classList.remove('active');
+            document.getElementById('gameScreen').style.display = 'none';
+            
+            const resultScreen = document.getElementById('resultScreen');
+            resultScreen.classList.remove('active');
+            resultScreen.style.display = 'none';
+            
+            document.getElementById('boardSizeScreen').classList.remove('active');
+            document.getElementById('difficultyScreen').classList.remove('active');
+            document.getElementById('mainMenu').classList.add('active');
+            document.getElementById('mainMenu').style.display = 'block';
+        }
+
+        function exitGame() {
+            if (confirm('Bạn có chắc muốn thoát game?')) {
+                window.close();
+            }
+        }
+    </script>
+</body>
+</html>
